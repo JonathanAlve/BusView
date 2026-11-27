@@ -14,7 +14,13 @@
   <main>
     <h2>Adicionar ônibus e rotas</h2>
 
-    <form action="#" method="post">
+    <form id="formAdicionarRota" action="#" method="post">
+      <label for="onibus">Ônibus / Identificação</label>
+      <input type="text" id="onibus" name="onibus" required>
+
+      <label for="faculdade">Faculdade / Destino</label>
+      <input type="text" id="faculdade" name="faculdade" required>
+
       <label for="data">Data</label>
       <input type="date" id="data" name="data" required>
 
@@ -41,7 +47,7 @@
       <button type="submit">Cadastrar rota</button>
     </form>
 
-    <p><a href="index.html">Voltar</a></p>
+    <p><a href="administrador.html">Voltar</a></p>
   </main>
 </body>
 </html>

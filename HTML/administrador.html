@@ -7,18 +7,20 @@
   <link rel="stylesheet" href="/CSS/administrador.css">
 </head>
 <body>
+  <!-- Cabeçalho com logo e botão de logout -->
   <header>
     <img src="logo busView.png" alt="Logo BusView">
-    <a href="login.html">Sair do modo administrador</a>
+    <a href="login.html" id="btnSairAdmin">Sair do modo administrador</a>
   </header>
 
   <div class="dashboard-container">
+    <!-- Barra lateral de navegação e ações administrativas -->
     <aside class="sidebar">
       <h3>Menu</h3>
       <nav>
-        <a href="#" class="sidebar-btn">Universidades</a>
-        <a href="#" class="sidebar-btn">Motoristas</a>
-        <a href="#" class="sidebar-btn">Rotas</a>
+        <a href="#" class="sidebar-btn" data-acao="universidades">Universidades</a>
+        <a href="#" class="sidebar-btn" data-acao="motoristas">Motoristas</a>
+        <a href="adicionar-rota.html" class="sidebar-btn" id="btnAdicionarRota">Rotas</a>
 
         <div class="sidebar-divider"></div>
         <span class="sidebar-subtitle">Menu de administrador</span>
@@ -28,30 +30,33 @@
       </nav>
     </aside>
 
+    <!-- Conteúdo principal com informações da rota -->
     <main>
       <h2>Rotas e horários do ônibus</h2>
 
-      <section>
+      <section id="adminMapa">
         <h3>Mapa da rota</h3>
-        <p>O mapa será exibido aqui.</p>
+        <p id="adminStatusOnibus">Status do ônibus: a definir</p>
+        <p id="adminAreaMapa">O mapa será exibido aqui.</p>
       </section>
 
-      <section>
+      <section id="adminIda">
         <h3>Ida</h3>
-        <p>Saída: a definir</p>
-        <p>Horário: a definir</p>
-        <p>Pontos de parada: a definir</p>
+        <p id="adminSaidaIda">Saída: a definir</p>
+        <p id="adminHorarioIda">Horário: a definir</p>
+        <p id="adminPontosIda">Pontos de parada: a definir</p>
       </section>
 
-      <section>
+      <section id="adminVolta">
         <h3>Volta</h3>
-        <p>Saída: a definir</p>
-        <p>Horário: a definir</p>
-        <p>Pontos de parada: a definir</p>
+        <p id="adminSaidaVolta">Saída: a definir</p>
+        <p id="adminHorarioVolta">Horário: a definir</p>
+        <p id="adminPontosVolta">Pontos de parada: a definir</p>
       </section>
     </main>
   </div>
 
+  <!-- Modal de seleção para editar ou excluir itens -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal-content">
       <span class="modal-close" id="closeModal">&times;</span>
@@ -59,40 +64,47 @@
       <p>O que você deseja gerenciar?</p>
       
       <div class="modal-buttons">
-        <button class="modal-btn">Universidades</button>
-        <button class="modal-btn">Motoristas</button>
-        <button class="modal-btn">Rotas</button>
+        <button type="button" class="modal-btn" data-alvo="universidades">Universidades</button>
+        <button type="button" class="modal-btn" data-alvo="motoristas">Motoristas</button>
+        <button type="button" class="modal-btn" data-alvo="rotas">Rotas</button>
       </div>
     </div>
   </div>
 
   <script>
-    const modalOverlay = document.getElementById('modalOverlay');
-    const modalTitle = document.getElementById('modalTitle');
-    const btnEditar = document.getElementById('btnEditar');
-    const btnExcluir = document.getElementById('btnExcluir');
-    const closeModal = document.getElementById('closeModal');
+    // Protege o painel exigindo sessão ativa
+    if (!localStorage.getItem("busview_admin_sessao")) {
+      location.replace("login.html");
+    }
 
-    btnEditar.addEventListener('click', (e) => {
-      e.preventDefault();
-      modalTitle.textContent = 'Editar';
-      modalOverlay.classList.add('active');
-    });
+    document.addEventListener("DOMContentLoaded", () => {
+      // Encerra a sessão ao clicar em sair
+      document.getElementById("btnSairAdmin")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        localStorage.removeItem("busview_admin_sessao");
+        location.replace("login.html");
+      });
 
-    btnExcluir.addEventListener('click', (e) => {
-      e.preventDefault();
-      modalTitle.textContent = 'Excluir';
-      modalOverlay.classList.add('active');
-    });
+      // Controle de abertura e fechamento do modal
+      const modal = document.getElementById("modalOverlay");
+      const titulo = document.getElementById("modalTitle");
 
-    closeModal.addEventListener('click', () => {
-      modalOverlay.classList.remove('active');
-    });
+      document.getElementById("btnEditar").addEventListener("click", (e) => {
+        e.preventDefault();
+        titulo.textContent = "Editar";
+        modal.classList.add("active");
+      });
 
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) {
-        modalOverlay.classList.remove('active');
-      }
+      document.getElementById("btnExcluir").addEventListener("click", (e) => {
+        e.preventDefault();
+        titulo.textContent = "Excluir";
+        modal.classList.add("active");
+      });
+
+      document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("active"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("active");
+      });
     });
   </script>
 </body>

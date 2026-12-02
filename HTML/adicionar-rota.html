@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BusView</title>
-  <link rel="stylesheet" href="/CSS/adicionar-rota.css">
+  <link rel="stylesheet" href="../CSS/adicionar-rota.css">
 </head>
 <body>
   <header>
@@ -12,14 +12,25 @@
   </header>
 
   <main>
-    <h2>Adicionar ônibus e rotas</h2>
+    <h2 id="tituloFormRota">Adicionar ônibus e rotas</h2>
 
+    <!-- Formulário de cadastro e edição de rotas -->
     <form id="formAdicionarRota" action="#" method="post">
-      <label for="onibus">Ônibus / Identificação</label>
-      <input type="text" id="onibus" name="onibus" required>
+      <!-- Seletor para carregar uma rota existente ou criar nova -->
+      <label for="rotaEditar">Modo de operação</label>
+      <select id="rotaEditar" name="rotaEditar">
+        <option value="">+ Cadastrar nova rota</option>
+      </select>
 
       <label for="faculdade">Faculdade / Destino</label>
-      <input type="text" id="faculdade" name="faculdade" required>
+      <select id="faculdade" name="faculdade" required>
+        <option value="">Selecione a faculdade</option>
+      </select>
+
+      <label for="motorista">Motorista designado</label>
+      <select id="motorista" name="motorista" required>
+        <option value="">Selecione o motorista</option>
+      </select>
 
       <label for="data">Data</label>
       <input type="date" id="data" name="data" required>
@@ -31,8 +42,12 @@
       <label for="horario-ida">Horário de saída</label>
       <input type="time" id="horario-ida" name="horario-ida" required>
 
-      <label for="pontos-ida">Pontos de parada da ida</label>
-      <textarea id="pontos-ida" name="pontos-ida" rows="4" required></textarea>
+      <!-- Select normal que adiciona o ponto escolhido à lista abaixo -->
+      <label for="select-pontos-ida">Pontos de parada da ida (selecione para adicionar)</label>
+      <select id="select-pontos-ida">
+        <option value="">Escolha um ponto de parada...</option>
+      </select>
+      <ul id="lista-pontos-ida" class="lista-paradas-selecionadas"></ul>
 
       <h3>Volta</h3>
       <label for="saida-volta">Local de saída</label>
@@ -41,13 +56,20 @@
       <label for="horario-volta">Horário de saída</label>
       <input type="time" id="horario-volta" name="horario-volta" required>
 
-      <label for="pontos-volta">Pontos de parada da volta</label>
-      <textarea id="pontos-volta" name="pontos-volta" rows="4" required></textarea>
+      <!-- Select normal que adiciona o ponto escolhido à lista abaixo -->
+      <label for="select-pontos-volta">Pontos de parada da volta (selecione para adicionar)</label>
+      <select id="select-pontos-volta">
+        <option value="">Escolha um ponto de parada...</option>
+      </select>
+      <ul id="lista-pontos-volta" class="lista-paradas-selecionadas"></ul>
 
-      <button type="submit">Cadastrar rota</button>
+      <button type="submit" id="btnSalvarRota">Cadastrar rota</button>
     </form>
 
+    <p id="msgFormRota" aria-live="polite"></p>
     <p><a href="administrador.html">Voltar</a></p>
   </main>
+
+  <script src="../JS/rotas.js"></script>
 </body>
 </html>

@@ -137,3 +137,46 @@ p a:hover {
     color: #388e3c;
     text-decoration: underline;
 }
+
+.lista-paradas-selecionadas {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 14px;
+  padding: 0;
+}
+
+.item-parada-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #eef6fb;
+  border: 1px solid #93c5fd;
+  color: #0b4f6c;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.btn-remover-parada {
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  color: #b91c1c;
+  font-weight: bold;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-remover-parada:hover {
+  background-color: #fee2e2;
+  color: #7f1d1d;
+}

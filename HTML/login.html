@@ -7,42 +7,29 @@
   <link rel="stylesheet" href="/CSS/login.css">
 </head>
 <body>
-  <!-- Área principal de autenticação -->
+  <!-- Área principal de login -->
   <main>
     <img src="logo busView.png" alt="BusView" class="BusView">
 
-    <h2 id="tituloAcesso">Login do Administrador</h2>
+    <h2>Login do Administrador</h2>
 
-    <!-- Formulário de login e cadastro de novos admins -->
+    <!-- Formulário restrito ao acesso de admins já cadastrados -->
     <form id="formLogin" action="#" method="post">
-      <!-- Campos exibidos apenas no modo de cadastro -->
-      <div id="campoNomeAdmin" style="display: none;">
-        <label for="nomeAdmin">Nome completo</label>
-        <input type="text" id="nomeAdmin" name="nomeAdmin">
-      </div>
-
       <label for="usuario">Usuário</label>
       <input type="text" id="usuario" name="usuario" required>
 
       <label for="senha">Senha</label>
       <input type="password" id="senha" name="senha" required>
 
-      <div id="campoConfirmarSenha" style="display: none;">
-        <label for="confirmarSenha">Confirmar senha</label>
-        <input type="password" id="confirmarSenha" name="confirmarSenha">
-      </div>
-
-      <button type="submit" id="btnSubmitAcesso">Entrar</button>
-      <button type="button" id="btnAlternarModo">Cadastrar novo admin</button>
+      <button type="submit">Entrar</button>
     </form>
 
-    <!-- Retorno visual de erro ou sucesso -->
+    <!-- Mensagem de erro ou confirmação -->
     <p id="mensagemLogin" aria-live="polite"></p>
 
     <p><a href="index.html">Voltar</a></p>
   </main>
 
-  <!-- Script de login e cadastro -->
   <script src="/JS/login.js"></script>
 </body>
 </html>

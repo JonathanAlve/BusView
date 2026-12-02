@@ -17,6 +17,10 @@ function iniciarMapaBusView(containerId = "mapaBusView") {
 
   camadaRota = L.layerGroup().addTo(mapaBusView);
 
+  // Força o Leaflet a recalcular o tamanho real do container
+  setTimeout(() => mapaBusView.invalidateSize(), 150);
+  window.addEventListener("resize", () => mapaBusView?.invalidateSize());
+
   // Solicita a localização atual do aluno via navegador
   if ("geolocation" in navigator) {
     navigator.geolocation.getCurrentPosition(
@@ -66,7 +70,9 @@ async function trancarLinhaRota(coordsLista) {
 async function desenharRotaNoMapa(rota) {
   if (!mapaBusView || !camadaRota || !rota) return;
 
+  mapaBusView.invalidateSize();
   camadaRota.clearLayers();
+
   const nomesPontos = rota.ida?.pontos?.length ? rota.ida.pontos : [rota.ida?.saida].filter(Boolean);
   const coordsLista = nomesPontos.map((nome, idx) => obterCoordsPonto(nome, idx));
 
@@ -78,10 +84,11 @@ async function desenharRotaNoMapa(rota) {
 
   await trancarLinhaRota(coordsLista);
 
-  // Ajusta o zoom para exibir a rota (e o aluno, se disponível)
   const boundsPontos = [...coordsLista];
   if (marcadorAluno) boundsPontos.push(marcadorAluno.getLatLng());
   if (boundsPontos.length > 0) {
     mapaBusView.fitBounds(boundsPontos, { padding: [25, 25] });
   }
+
+  setTimeout(() => mapaBusView.invalidateSize(), 150);
 }

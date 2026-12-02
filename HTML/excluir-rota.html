@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BusView</title>
-  <link rel="stylesheet" href="/CSS/excluir-rota.css">
+  <link rel="stylesheet" href="../CSS/excluir-rota.css">
 </head>
 <body>
   <header>
@@ -14,17 +14,60 @@
   <main>
     <h2>Excluir rota</h2>
 
+    <!-- Formulário de exclusão conectado ao localStorage -->
     <form id="formExcluirRota" action="#" method="post">
       <label for="rota">Selecione a rota</label>
       <select id="rota" name="rota" required>
         <option value="">Escolha uma rota</option>
-        <option value="exemplo">Rota de exemplo</option>
       </select>
 
       <button type="submit">Excluir rota</button>
     </form>
 
+    <p id="msgExcluirRota" aria-live="polite"></p>
     <p><a href="administrador.html">Voltar</a></p>
   </main>
+
+  <script src="../JS/rotas.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Bloqueia acesso sem sessão ativa de administrador
+      if (!localStorage.getItem("busview_admin_sessao")) {
+        return location.replace("login.html");
+      }
+
+      const formExcluir = document.getElementById("formExcluirRota");
+      const selectRota = document.getElementById("rota");
+      const msgExcluir = document.getElementById("msgExcluirRota");
+
+      // Carrega as rotas cadastradas no select
+      function carregarSelectRotas() {
+        const rotas = typeof obterRotas === "function" ? obterRotas() : [];
+        selectRota.innerHTML = '<option value="">Escolha uma rota</option>';
+
+        rotas.forEach((r) => {
+          const opt = document.createElement("option");
+          opt.value = r.id;
+          opt.textContent = `${r.faculdade} — Mot. ${r.motorista || "A definir"} (Ida ${r.ida?.horario || "--:--"})`;
+          selectRota.appendChild(opt);
+        });
+      }
+
+      carregarSelectRotas();
+
+      // Remove a rota selecionada do localStorage
+      formExcluir.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const idRemover = Number(selectRota.value);
+        if (!idRemover) return;
+
+        const filtradas = obterRotas().filter((r) => r.id !== idRemover);
+        salvarRotas(filtradas);
+        carregarSelectRotas();
+        msgExcluir.textContent = "Rota excluída com sucesso!";
+        setTimeout(() => (location.href = "administrador.html"), 600);
+      });
+    });
+  </script>
 </body>
 </html>

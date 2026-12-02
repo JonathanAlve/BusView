@@ -4,79 +4,80 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BusView</title>
-  <link rel="stylesheet" href="/CSS/index.css">
-  <!-- Estilo oficial do mapa Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../CSS/index.css">
 </head>
 <body>
-  <!-- Cabeçalho da visão do aluno -->
-  <header>
-    <img src="logo busView.png" alt="Logo BusView">
-    <a href="login.html">Login</a>
+  <header class="topbar">
+    <div class="logo-centro">
+      <img src="logo busView.png" alt="Logo BusView">
+    </div>
+    <a href="login.html" class="btn-login">Login</a>
   </header>
 
-  <div class="dashboard-container">
-    <!-- Barra lateral -->
-    <aside class="sidebar">
-      <h3>Menu</h3>
-      <nav id="menuAluno">
-        <a href="#" class="sidebar-btn" data-filtro="universidades">Universidades</a>
-        <a href="#" class="sidebar-btn" data-filtro="motoristas">Motoristas</a>
-        <a href="#" class="sidebar-btn" data-filtro="rotas">Rotas</a>
-      </nav>
-    </aside>
-
-    <!-- Conteúdo principal -->
-    <main>
+  <main class="container">
+    <section class="card">
       <h2>Rotas e horários do ônibus</h2>
 
-      <!-- Filtros e lista de ônibus -->
-      <section id="secaoFiltros">
+      <div class="subcard">
         <h3>Buscar ônibus</h3>
-        <form id="formFiltroAluno">
-          <label for="filtroFaculdade">Faculdade / Destino</label>
-          <select id="filtroFaculdade" name="filtroFaculdade">
-            <option value="">Todas</option>
-          </select>
 
-          <label for="filtroHorario">Horário de saída</label>
-          <input type="time" id="filtroHorario" name="filtroHorario">
+        <form id="formFiltroAluno" class="filtros-grid">
+          <div class="campo">
+            <label for="filtroFaculdade">Faculdade / Destino</label>
+            <select id="filtroFaculdade">
+              <option value="">Todas</option>
+            </select>
+          </div>
 
-          <label for="filtroPonto">Ponto de embarque</label>
-          <input type="text" id="filtroPonto" name="filtroPonto" placeholder="Ex.: Praça / Centro">
+          <div class="campo">
+            <label for="filtroHorario">Horário de saída</label>
+            <input type="time" id="filtroHorario">
+          </div>
+
+          <div class="campo">
+            <label for="filtroPonto">Ponto de embarque</label>
+            <input type="text" id="filtroPonto" list="sugestoesPontos" placeholder="Ex.: 3. Igreja Matriz, Praça">
+            <datalist id="sugestoesPontos"></datalist>
+          </div>
+
+          <div class="campo campo-rota">
+            <label for="selecaoRota">Ônibus / Rota disponível</label>
+            <select id="selecaoRota">
+              <option value="">Carregando rotas...</option>
+            </select>
+          </div>
         </form>
-        <div id="listaOnibus"></div>
-      </section>
 
-      <!-- Mapa interativo com localização do aluno e trajeto -->
-      <section id="secaoMapa">
-        <h3>Mapa da rota</h3>
-        <p id="statusOnibus">Status do ônibus: a definir</p>
-        <div id="mapaBusView" style="height: 320px; width: 100%; border-radius: 6px; margin-top: 10px;"></div>
-      </section>
+        <p id="listaOnibus" class="resumo-filtro" aria-live="polite"></p>
+      </div>
+    </section>
 
-      <!-- Informações de ida -->
-      <section id="secaoIda">
-        <h3>Ida</h3>
-        <p id="saidaIda">Saída: a definir</p>
-        <p id="horarioIda">Horário: a definir</p>
-        <p id="pontosIda">Pontos de parada: a definir</p>
-      </section>
+    <section id="secaoMapa" class="card">
+      <h3>Mapa da rota</h3>
+      <p id="statusOnibus">Status do ônibus: a definir</p>
+      <p id="motoristaOnibus">Motorista designado: a definir</p>
+      <div id="mapaBusView" class="mapa-box"></div>
+    </section>
 
-      <!-- Informações de volta -->
-      <section id="secaoVolta">
-        <h3>Volta</h3>
-        <p id="saidaVolta">Saída: a definir</p>
-        <p id="horarioVolta">Horário: a definir</p>
-        <p id="pontosVolta">Pontos de parada: a definir</p>
-      </section>
-    </main>
-  </div>
+    <section class="card">
+      <h3>Ida</h3>
+      <p id="saidaIda">Saída: a definir</p>
+      <p id="horarioIda">Horário: a definir</p>
+      <p id="pontosIda">Pontos de parada: a definir</p>
+    </section>
 
-  <!-- Scripts do Leaflet e lógica do aluno -->
+    <section class="card">
+      <h3>Volta</h3>
+      <p id="saidaVolta">Saída: a definir</p>
+      <p id="horarioVolta">Horário: a definir</p>
+      <p id="pontosVolta">Pontos de parada: a definir</p>
+    </section>
+  </main>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/JS/rotas.js"></script>
-  <script src="/JS/mapa.js"></script>
-  <script src="/JS/aluno.js"></script>
+  <script src="../JS/rotas.js"></script>
+  <script src="../JS/mapa.js"></script>
+  <script src="../JS/aluno.js"></script>
 </body>
 </html>

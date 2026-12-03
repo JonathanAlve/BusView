@@ -45,7 +45,9 @@ function obterPontosEnumerados() {
     } else {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        base = parsed.map((item) => limparPrefixoPonto(typeof item === "string" ? item : item?.nome)).filter(Boolean);
+        base = parsed
+          .map((item) => limparPrefixoPonto(typeof item === "string" ? item : item?.nome))
+          .filter(Boolean);
       }
     }
   } catch {
@@ -61,152 +63,19 @@ function salvarPontosBase(listaNomes) {
   localStorage.setItem(CHAVE_PONTOS, JSON.stringify(limpos));
 }
 
-const ROTAS_INICIAIS = [
-  {
-    id: 1,
-    onibus: "RODOVIÁRIO KI (JOT0868) - 17:00",
-    faculdade: "FADAT",
-    motorista: "IVO",
-    status: "Aguardando embarque",
-    data: "2026-11-30",
-    ida: {
-      saida: "3. Igreja Matriz",
-      horario: "17:00",
-      pontos: [
-        "1. Posto São Marcos",
-        "2. Bradesco",
-        "3. Igreja Matriz",
-        "5. Auto Posto Ocara",
-        "9. Placa de Ocara (cajueiro)",
-        "10. Placa José Pereira",
-        "11. Escola Raimundo Facó",
-        "16. FADAT"
-      ]
-    },
-    volta: {
-      saida: "16. FADAT",
-      horario: "22:00",
-      pontos: [
-        "16. FADAT",
-        "11. Escola Raimundo Facó",
-        "10. Placa José Pereira",
-        "9. Placa de Ocara (cajueiro)",
-        "3. Igreja Matriz",
-        "1. Posto São Marcos"
-      ]
-    }
-  },
-  {
-    id: 2,
-    onibus: "RODOVIÁRIO IV (LOY6372) - 17:00",
-    faculdade: "UNICATÓLICA",
-    motorista: "ZÉ",
-    status: "Aguardando embarque",
-    data: "2026-11-30",
-    ida: {
-      saida: "1. Posto São Marcos",
-      horario: "17:00",
-      pontos: [
-        "1. Posto São Marcos",
-        "3. Igreja Matriz",
-        "7. Hospital",
-        "8. Placa de Ocara",
-        "9. Placa de Ocara (cajueiro)",
-        "12. Umari do Corregó",
-        "17. UNICATÓLICA"
-      ]
-    },
-    volta: {
-      saida: "17. UNICATÓLICA",
-      horario: "22:00",
-      pontos: [
-        "17. UNICATÓLICA",
-        "12. Umari do Corregó",
-        "9. Placa de Ocara (cajueiro)",
-        "8. Placa de Ocara",
-        "3. Igreja Matriz",
-        "1. Posto São Marcos"
-      ]
-    }
-  },
-  {
-    id: 3,
-    onibus: "RODOVIÁRIO ZI (NQY5H57) - 16:40 / 17:00",
-    faculdade: "FECLESC",
-    motorista: "KIM",
-    status: "Em rota",
-    data: "2026-11-30",
-    ida: {
-      saida: "1. Posto São Marcos",
-      horario: "16:40",
-      pontos: [
-        "1. Posto São Marcos",
-        "3. Igreja Matriz",
-        "6. Prainha",
-        "9. Placa de Ocara (cajueiro)",
-        "10. Placa José Pereira",
-        "12. Umari do Corregó",
-        "18. FECLESC"
-      ]
-    },
-    volta: {
-      saida: "18. FECLESC",
-      horario: "22:00",
-      pontos: [
-        "18. FECLESC",
-        "12. Umari do Corregó",
-        "10. Placa José Pereira",
-        "9. Placa de Ocara (cajueiro)",
-        "3. Igreja Matriz",
-        "1. Posto São Marcos"
-      ]
-    }
-  },
-  {
-    id: 4,
-    onibus: "Rota Complementar - 16:20 / 16:25",
-    faculdade: "IFCE",
-    motorista: "ELIAS",
-    status: "Aguardando embarque",
-    data: "2026-11-30",
-    ida: {
-      saida: "13. Serragem",
-      horario: "16:20",
-      pontos: [
-        "13. Serragem",
-        "15. Curupira",
-        "14. CE-464",
-        "1. Posto São Marcos",
-        "3. Igreja Matriz",
-        "19. IFCE"
-      ]
-    },
-    volta: {
-      saida: "19. IFCE",
-      horario: "22:00",
-      pontos: [
-        "19. IFCE",
-        "3. Igreja Matriz",
-        "1. Posto São Marcos",
-        "14. CE-464",
-        "15. Curupira",
-        "13. Serragem"
-      ]
-    }
-  }
-];
+const ROTAS_INICIAIS = [];
 
 function obterRotas() {
   try {
     const raw = localStorage.getItem(CHAVE_ROTAS);
     if (!raw) {
       localStorage.setItem(CHAVE_ROTAS, JSON.stringify(ROTAS_INICIAIS));
-      return ROTAS_INICIAIS;
+      return [];
     }
     const lista = JSON.parse(raw);
-    return Array.isArray(lista) ? lista : ROTAS_INICIAIS;
+    return Array.isArray(lista) ? lista : [];
   } catch {
-    return ROTAS_INICIAIS;
+    return [];
   }
 }
 

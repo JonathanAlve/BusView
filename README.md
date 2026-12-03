@@ -52,7 +52,7 @@ O **BusView** estrutura o acesso às informações do transporte universitário 
    ```
 2. **Execute localmente:**
    * Abra a pasta do projeto no **Visual Studio Code**.
-   * Inicie um servidor local (recomendado: extensão **Live Server** abrindo `HTML/index.html`) ou abra o arquivo `HTML/index.html` diretamente em um navegador moderno com acesso à internet (necessário para carregar o mapa e os serviços de roteamento).
+   * Inicie um servidor local (recomendado: extensão **Live Server** abrindo `HTML/index.html`) ou abra o arquivo `HTML/index.html` diretamente em um navegador.
 3. **Acesse o painel administrativo (se necessário):**
    * Na tela inicial, clique em **Login** (`HTML/login.html`).
    * **Credenciais padrão iniciais:** usuário `admin` | senha `123`.

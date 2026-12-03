@@ -1,43 +1,114 @@
+// Módulo de gestão de dados (localStorage), coordenadas definidas e formulário administrativo de rotas
 const CHAVE_ROTAS = "busview_rotas";
 const CHAVE_PONTOS = "busview_pontos";
+const CHAVE_COORDS_CUSTOM = "busview_coords_custom";
 
+// Somente locais com localização definida (em graus decimais [latitude, longitude])
 const PONTOS_REF = {
-  "Posto São Marcos": [-4.4925, -38.5972],
-  "Bradesco": [-4.4915, -38.5968],
-  "Igreja Matriz": [-4.4908, -38.5966],
-  "Praça Matriz de Ocara": [-4.4908, -38.5966],
-  "Auto Posto Ocara": [-4.4942, -38.5990],
-  "Prainha": [-4.4895, -38.5955],
-  "Hospital": [-4.4950, -38.5982],
-  "Placa de Ocara": [-4.4965, -38.6015],
-  "Placa de Ocara (cajueiro)": [-4.4980, -38.6040],
-  "Placa José Pereira": [-4.5020, -38.6095],
-  "Escola Raimundo Facó": [-4.4912, -38.5978],
-  "Umari do Corregó": [-4.5050, -38.6140],
-  "Serragem": [-4.5120, -38.6250],
-  "CE-464": [-4.5200, -38.6400],
-  "Curupira": [-4.5280, -38.6550],
-  "FADAT": [-4.9725, -39.0165],
-  "UNICATÓLICA": [-4.9710, -39.0150],
-  "FECLESC": [-4.9702, -39.0185],
-  "IFCE": [-4.9685, -39.0220],
-  "CEP": [-4.9735, -39.0195],
-  "SENAC": [-4.9745, -39.0175],
-  "UNIPLAN": [-4.9750, -39.0140],
-  "UNOPAR": [-4.9760, -39.0130],
-  "UNIGRANDE": [-4.9740, -39.0120],
-  "UNIASSELVI": [-4.9730, -39.0110],
-  "UFC - Campus Quixadá": [-4.9789, -39.0564]
+  "Posto São Marcos": [-4.490694, -38.600250],
+  "Bradesco": [-4.490722, -38.598917],
+  "Igreja Matriz": [-4.490556, -38.596222],
+  "Praça Matriz de Ocara": [-4.490556, -38.596222],
+  "UNICATÓLICA": [-4.975000, -39.015917],
+  "UFC - Campus Quixadá": [-4.979083, -39.056583],
+  "IFCE": [-4.978722, -39.058167]
 };
+
+// Margem estimada de imprecisão padrão em metros
+const IMPRECISAO_PADRAO_METROS = 100;
 
 const PONTOS_BASE_INICIAIS = Object.keys(PONTOS_REF);
 
+// Remove numeração sequencial (ex.: "1. Posto São Marcos" -> "Posto São Marcos")
 function limparPrefixoPonto(nome) {
   return String(nome || "").replace(/^\d+\.\s*/, "").trim();
 }
 
+// Converte string em decimal ("[lat, lng]" ou "-4.49, -38.60") ou DMS ("4°29'26.5\"S 38°36'00.9\"W") para [lat, lng]
+function interpretarCoordenadas(entrada) {
+  if (!entrada) return null;
+
+  if (Array.isArray(entrada) && entrada.length === 2) {
+    const lat = Number(entrada[0]);
+    const lng = Number(entrada[1]);
+    if (!Number.isNaN(lat) && !Number.isNaN(lng)) return [lat, lng];
+    return null;
+  }
+
+  const texto = String(entrada).trim();
+  if (!texto) return null;
+
+  // Tenta formato decimal separado por vírgula ou espaço (com ou sem colchetes)
+  const limpaDecimal = texto.replace(/[\[\]]/g, "").trim();
+  const partesDecimais = limpaDecimal.split(/[\s,;]+/).filter(Boolean);
+  if (partesDecimais.length === 2) {
+    const lat = Number(partesDecimais[0].replace(",", "."));
+    const lng = Number(partesDecimais[1].replace(",", "."));
+    if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+      return [lat, lng];
+    }
+  }
+
+  // Tenta formato DMS (ex.: 4°29'26.5"S 38°36'00.9"W)
+  const regexDms =
+    /(\d+)[°º]\s*(\d+)['’]\s*(\d+(?:[.,]\d+)?)["”]?\s*([NnSs])\s*,?\s*(\d+)[°º]\s*(\d+)['’]\s*(\d+(?:[.,]\d+)?)["”"]?\s*([EeOoWw])/i;
+  const match = texto.match(regexDms);
+  if (match) {
+    const latDeg = Number(match[1]);
+    const latMin = Number(match[2]);
+    const latSec = Number(match[3].replace(",", "."));
+    const latHem = match[4].toUpperCase();
+
+    const lngDeg = Number(match[5]);
+    const lngMin = Number(match[6]);
+    const lngSec = Number(match[7].replace(",", "."));
+    const lngHem = match[8].toUpperCase();
+
+    let lat = latDeg + latMin / 60 + latSec / 3600;
+    let lng = lngDeg + lngMin / 60 + lngSec / 3600;
+
+    if (latHem === "S") lat = -lat;
+    if (lngHem === "W" || lngHem === "O") lng = -lng;
+
+    return [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
+  }
+
+  return null;
+}
+
+// Lê o dicionário de coordenadas informadas manualmente pelo usuário
+function obterCoordsCustomizadas() {
+  try {
+    const raw = localStorage.getItem(CHAVE_COORDS_CUSTOM);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === "object" ? obj : {};
+  } catch {
+    return {};
+  }
+}
+
+// Salva ou atualiza a coordenada [lat, lng] de um ponto específico
+function salvarCoordPontoCustomizado(nomePonto, coords) {
+  const limpo = limparPrefixoPonto(nomePonto);
+  const validas = interpretarCoordenadas(coords);
+  if (!limpo || !validas) return;
+
+  const atuais = obterCoordsCustomizadas();
+  atuais[limpo] = validas;
+  localStorage.setItem(CHAVE_COORDS_CUSTOM, JSON.stringify(atuais));
+}
+
+// Retorna a margem estimada de imprecisão em metros para um ponto
+function obterImprecisaoMetros(_nomePonto) {
+  return IMPRECISAO_PADRAO_METROS;
+}
+
+// Retorna apenas os pontos com localização definida, numerados sequencialmente
 function obterPontosEnumerados() {
-  let base = PONTOS_BASE_INICIAIS;
+  const custom = obterCoordsCustomizadas();
+  const base = PONTOS_BASE_INICIAIS;
+
   try {
     const raw = localStorage.getItem(CHAVE_PONTOS);
     if (!raw) {
@@ -45,26 +116,33 @@ function obterPontosEnumerados() {
     } else {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        base = parsed
+        const filtrados = parsed
           .map((item) => limparPrefixoPonto(typeof item === "string" ? item : item?.nome))
-          .filter(Boolean);
+          .filter((nome) => Boolean(PONTOS_REF[nome] || custom[nome]));
+
+        if (filtrados.length > 0) {
+          return [...new Set(filtrados)].map((nome, idx) => `${idx + 1}. ${nome}`);
+        }
       }
     }
   } catch {
-    base = PONTOS_BASE_INICIAIS;
+    // Mantém base padrão definida
   }
 
-  const unicos = [...new Set(base)];
-  return unicos.map((nome, idx) => `${idx + 1}. ${nome}`);
+  const todosDefinidos = [...new Set([...base, ...Object.keys(custom)])];
+  return todosDefinidos.map((nome, idx) => `${idx + 1}. ${nome}`);
 }
 
+// Persiste a lista base de pontos sem numeração duplicada
 function salvarPontosBase(listaNomes) {
   const limpos = [...new Set(listaNomes.map(limparPrefixoPonto).filter(Boolean))];
   localStorage.setItem(CHAVE_PONTOS, JSON.stringify(limpos));
 }
 
+// Lista inicial vazia para que o sistema comece sem rotas fictícias
 const ROTAS_INICIAIS = [];
 
+// Lê as rotas armazenadas no localStorage
 function obterRotas() {
   try {
     const raw = localStorage.getItem(CHAVE_ROTAS);
@@ -79,13 +157,25 @@ function obterRotas() {
   }
 }
 
+// Grava a lista de rotas no localStorage
 function salvarRotas(lista) {
   localStorage.setItem(CHAVE_ROTAS, JSON.stringify(lista));
 }
 
+// Busca as coordenadas geográficas de um ponto pelo nome (prioriza customizadas, depois PONTOS_REF)
 function obterCoordsPonto(nomePonto, indice = 0) {
   const semNumero = limparPrefixoPonto(nomePonto);
+  const custom = obterCoordsCustomizadas();
+
+  if (custom[semNumero]) return custom[semNumero];
   if (PONTOS_REF[semNumero]) return PONTOS_REF[semNumero];
+
+  const chaveCustom = Object.keys(custom).find(
+    (k) =>
+      semNumero.toLowerCase().includes(k.toLowerCase()) ||
+      k.toLowerCase().includes(semNumero.toLowerCase())
+  );
+  if (chaveCustom) return custom[chaveCustom];
 
   const chaveMatch = Object.keys(PONTOS_REF).find(
     (k) =>
@@ -94,9 +184,11 @@ function obterCoordsPonto(nomePonto, indice = 0) {
   );
   if (chaveMatch) return PONTOS_REF[chaveMatch];
 
-  return [-4.492 + indice * 0.004, -38.597 - indice * 0.004];
+  // Fallback de segurança caso um ponto sem coordenada seja lido de uma rota antiga
+  return [-4.4909 - indice * 0.001, -38.5965 - indice * 0.001];
 }
 
+// Lê listas auxiliares (universidades, motoristas) do localStorage
 function lerNomesCadastro(chave, padrao) {
   try {
     const raw = localStorage.getItem(chave);
@@ -115,6 +207,76 @@ function lerNomesCadastro(chave, padrao) {
   }
 }
 
+// Cria dinamicamente campos para adicionar ponto de parada com coordenadas opcionais/obrigatórias
+function criarControlePontoComCoordenadas(selectEl, listaEl, pontosArr, aoAtualizar) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "bloco-ponto-coord";
+  wrapper.style.marginTop = "8px";
+  wrapper.style.display = "flex";
+  wrapper.style.gap = "8px";
+  wrapper.style.flexWrap = "wrap";
+
+  const inputNomeManual = document.createElement("input");
+  inputNomeManual.type = "text";
+  inputNomeManual.placeholder = "Nome do novo ponto (opcional se usar lista)";
+  inputNomeManual.style.flex = "1 1 180px";
+  inputNomeManual.style.padding = "7px 10px";
+
+  const inputCoord = document.createElement("input");
+  inputCoord.type = "text";
+  inputCoord.placeholder = 'Coordenadas do local (ex.: -4.490694, -38.600250 ou 4°29\'26.5"S 38°36\'00.9"W)';
+  inputCoord.style.flex = "1 1 240px";
+  inputCoord.style.padding = "7px 10px";
+
+  const btnAdicionar = document.createElement("button");
+  btnAdicionar.type = "button";
+  btnAdicionar.textContent = "Adicionar ponto + coords";
+  btnAdicionar.style.padding = "7px 12px";
+  btnAdicionar.style.cursor = "pointer";
+
+  function adicionarPonto() {
+    const nomeEscolhido = inputNomeManual.value.trim() || selectEl.value.trim();
+    if (!nomeEscolhido) return;
+
+    const nomeLimpo = limparPrefixoPonto(nomeEscolhido);
+    const coordsInformadas = interpretarCoordenadas(inputCoord.value);
+
+    if (coordsInformadas) {
+      salvarCoordPontoCustomizado(nomeLimpo, coordsInformadas);
+    }
+
+    if (!pontosArr.includes(nomeEscolhido)) {
+      pontosArr.push(nomeEscolhido);
+      aoAtualizar();
+    }
+
+    selectEl.value = "";
+    inputNomeManual.value = "";
+    inputCoord.value = "";
+  }
+
+  btnAdicionar.addEventListener("click", adicionarPonto);
+
+  selectEl.addEventListener("change", () => {
+    const valor = selectEl.value.trim();
+    if (!valor) return;
+
+    const limpo = limparPrefixoPonto(valor);
+    const coordExistente = obterCoordsPonto(limpo, 0);
+    if (coordExistente) {
+      inputCoord.value = `${coordExistente[0]}, ${coordExistente[1]}`;
+    }
+  });
+
+  wrapper.appendChild(inputNomeManual);
+  wrapper.appendChild(inputCoord);
+  wrapper.appendChild(btnAdicionar);
+  listaEl.parentNode.insertBefore(wrapper, listaEl);
+
+  return { inputCoord };
+}
+
+// Inicializa o formulário de adição e edição de rotas na área administrativa
 function iniciarFormularioRota() {
   const formAdd = document.getElementById("formAdicionarRota");
   if (!formAdd) return;
@@ -134,23 +296,22 @@ function iniciarFormularioRota() {
   const btnSalvar = document.getElementById("btnSalvarRota");
   const msgForm = document.getElementById("msgFormRota");
 
-  const FACULDADES_PADRAO = [
-    "FADAT", "UNICATÓLICA", "FECLESC", "IFCE", "CEP",
-    "SENAC", "UNIPLAN", "UNOPAR", "UNIGRANDE", "UNIASSELVI", "UFC - Campus Quixadá"
-  ];
+  const FACULDADES_PADRAO = [];
   const MOTORISTAS_PADRAO = ["IVO", "ZÉ", "KIM", "ELIAS"];
 
   let pontosIdaSelecionados = [];
   let pontosVoltaSelecionados = [];
 
+  // Renderiza visualmente a lista ordenada de paradas selecionadas e suas coordenadas
   function renderizarListaPontos(ulEl, pontosArr, aoRemover) {
     ulEl.innerHTML = "";
     pontosArr.forEach((ponto, idx) => {
       const li = document.createElement("li");
       li.className = "item-parada-add";
 
+      const coord = obterCoordsPonto(ponto, idx);
       const span = document.createElement("span");
-      span.textContent = ponto;
+      span.textContent = `${ponto} (${coord[0]}, ${coord[1]})`;
 
       const btnRem = document.createElement("button");
       btnRem.type = "button";
@@ -176,27 +337,31 @@ function iniciarFormularioRota() {
     });
   }
 
-  function configurarSelectAdicao(selectEl, listaArr) {
-    selectEl.addEventListener("change", () => {
-      const valor = selectEl.value.trim();
-      if (!valor) return;
-      if (!listaArr.includes(valor)) {
-        listaArr.push(valor);
-        atualizarListasVisual();
-      }
-      selectEl.value = "";
-    });
-  }
+  const controleIda = criarControlePontoComCoordenadas(
+    selectPontosIda,
+    listaPontosIda,
+    pontosIdaSelecionados,
+    atualizarListasVisual
+  );
 
-  configurarSelectAdicao(selectPontosIda, pontosIdaSelecionados);
-  configurarSelectAdicao(selectPontosVolta, pontosVoltaSelecionados);
+  const controleVolta = criarControlePontoComCoordenadas(
+    selectPontosVolta,
+    listaPontosVolta,
+    pontosVoltaSelecionados,
+    atualizarListasVisual
+  );
 
+  // Carrega universidades, motoristas e pontos definidos nos campos de seleção
   function popularSelectsCadastros() {
     const faculdades = lerNomesCadastro("busview_universidades", FACULDADES_PADRAO);
     const motoristas = lerNomesCadastro("busview_motoristas", MOTORISTAS_PADRAO);
     const pontosEnumerados = obterPontosEnumerados();
 
-    selectFaculdade.innerHTML = '<option value="">Selecione a faculdade</option>';
+    selectFaculdade.innerHTML =
+      faculdades.length > 0
+        ? '<option value="">Selecione a faculdade</option>'
+        : '<option value="">Nenhuma faculdade cadastrada</option>';
+
     faculdades.forEach((nome) => {
       const opt = document.createElement("option");
       opt.value = nome;
@@ -213,7 +378,7 @@ function iniciarFormularioRota() {
     });
 
     [selectPontosIda, selectPontosVolta].forEach((sel) => {
-      sel.innerHTML = '<option value="">Escolha um ponto de parada...</option>';
+      sel.innerHTML = '<option value="">Escolha um ponto de parada definido...</option>';
       pontosEnumerados.forEach((ponto) => {
         const opt = document.createElement("option");
         opt.value = ponto;
@@ -223,6 +388,7 @@ function iniciarFormularioRota() {
     });
   }
 
+  // Lista rotas existentes no seletor de edição
   function popularSelectEdicao() {
     const rotas = obterRotas();
     selectEditar.innerHTML = '<option value="">+ Cadastrar nova rota</option>';
@@ -247,6 +413,8 @@ function iniciarFormularioRota() {
       popularSelectsCadastros();
       pontosIdaSelecionados = [];
       pontosVoltaSelecionados = [];
+      controleIda.inputCoord.value = "";
+      controleVolta.inputCoord.value = "";
       atualizarListasVisual();
       tituloForm.textContent = "Adicionar ônibus e rotas";
       btnSalvar.textContent = "Cadastrar rota";
@@ -282,6 +450,20 @@ function iniciarFormularioRota() {
 
   formAdd.addEventListener("submit", (e) => {
     e.preventDefault();
+
+    // Caso o usuário tenha preenchido coordenadas no campo da ida ou da volta e esquecido de clicar em "Adicionar"
+    if (controleIda.inputCoord.value.trim()) {
+      const coordsIdaExtra = interpretarCoordenadas(controleIda.inputCoord.value);
+      const nomeExtra = limparPrefixoPonto(selectPontosIda.value);
+      if (coordsIdaExtra && nomeExtra) {
+        salvarCoordPontoCustomizado(nomeExtra, coordsIdaExtra);
+      }
+    }
+
+    if (!selectFaculdade.value) {
+      msgForm.textContent = "Cadastre e selecione uma faculdade antes de salvar a rota.";
+      return;
+    }
     if (pontosIdaSelecionados.length === 0 || pontosVoltaSelecionados.length === 0) {
       msgForm.textContent = "Selecione pelo menos um ponto de parada na ida e na volta.";
       return;
@@ -320,8 +502,8 @@ function iniciarFormularioRota() {
     }
 
     salvarRotas(rotas);
-    msgForm.textContent = idEdicao ? "Rota atualizada com sucesso!" : "Rota cadastrada com sucesso!";
-    setTimeout(() => (location.href = "administrador.html"), 600);
+msgForm.textContent = idEdicao ? "Rota atualizada com sucesso!" : "Rota cadastrada com sucesso!";
+setTimeout(() => (location.href = "administrador.html"), 600);
   });
 }
 

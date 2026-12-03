@@ -1,39 +1,64 @@
 # BusView
 
-Sistema web para visualização de rotas, horários, pontos de embarque e status dos ônibus universitários de **Ocara - CE** para as faculdades em **Quixadá - CE**, com painel administrativo para gestão das rotas e cadastros.
+Aplicação web desenvolvida para apoiar a mobilidade estudantil entre **Ocara - CE** e as instituições de ensino superior e técnico em **Quixadá - CE**, centralizando informações de rotas, horários, pontos de embarque e status dos ônibus para os estudantes, além de oferecer um painel administrativo para gestão de itinerários e cadastros.
+
+---
 
 ## Integrantes da Equipe
-* **JONATHAN ALVES DA SILVA** — Matrícula: 564730 — Curso: Redes de Computadores (UFC Quixadá)
-* **JOELLITON DA SILVA COSME** — Matrícula: 565348 — Curso: Redes de Computadores (UFC Quixadá)
-* **MIGUEL BARBOSA DOS SANTOS BISNETO** — Matrícula: 556630 — Curso: Redes de Computadores (UFC Quixadá)
-* **JOAO EMANOEL MOURA PEREIRA** — Matrícula: 564543 — Curso: Redes de Computadores (UFC Quixadá)
-* **RUBENS ERICH MORAIS DE OLIVEIRA** — Matrícula: 565689 — Curso: Redes de Computadores (UFC Quixadá)
 
-## Contexto
-Durante os dias úteis, ônibus saem de Ocara levando alunos para instituições em Quixadá (como FADAT, UNICATÓLICA, FECLESC, IFCE, CEP, SENAC, UNIPLAN, UNOPAR, UNIGRANDE, UNIASSELVI e UFC - Campus Quixadá) e retornam após as aulas noturnas.
+**Instituição:** Universidade Federal do Ceará (UFC) — Campus Quixadá
 
-* **Contato comunitário:** https://drive.google.com/file/d/1NlGBnJ8QIkKb0DrTdoDZShY7j2Yhpsoy/view?usp=drive_link
+| Nome Completo | Matrícula | Curso |
+| :--- | :--- | :--- |
+| JONATHAN ALVES DA SILVA | 564730 | Redes de Computadores |
+| JOELLITON DA SILVA COSME | 565348 | Redes de Computadores |
+| MIGUEL BARBOSA DOS SANTOS BISNETO | 556630 | Redes de Computadores |
+| JOAO EMANOEL MOURA PEREIRA | 564543 | Redes de Computadores |
+| RUBENS ERICH MORAIS DE OLIVEIRA | 565689 | Redes de Computadores |
 
-## Diagnóstico e Objetivo
-Facilitar a consulta de qual ônibus pegar, horários, pontos e rotas para os alunos, e tornar simples o cadastro e alocação de rotas e veículos pela administração.
+---
 
-## Requisitos
-**Aluno**
-* **RF01:** Visualizar ônibus disponíveis e faculdade/destino.
-* **RF02:** Visualizar pontos de embarque e horários de ida e volta.
-* **RF03:** Visualizar a rota no mapa.
-* **RF04:** Filtrar ônibus por faculdade, horário ou ponto de embarque.
-* **RF05:** Visualizar o status do ônibus.
+## Descrição da Solução
 
-**Administração**
-* **RF06:** Login de administrador.
-* **RF07:** Cadastrar, editar e remover ônibus, universidades, motoristas, pontos e admins.
-* **RF08:** Alocar ônibus por rota/faculdade e horário.
+O **BusView** estrutura o acesso às informações do transporte universitário em duas frentes integradas:
 
-## Tecnologias
-* HTML, CSS e JavaScript
-* Leaflet.js, OpenStreetMap e OSRM
-* `localStorage` para armazenamento local
+* **Portal Público do Aluno (`HTML/index.html`):** Acesso direto, sem necessidade de login ou cadastro, permitindo consultar ônibus disponíveis, filtrar por faculdade/destino, horário de saída ou ponto de embarque, visualizar detalhes de ida e volta e acompanhar o trajeto no mapa.
+* **Painel Administrativo (`HTML/login.html` e `HTML/administrador.html`):** Ambiente restrito a usuários autenticados para gerenciar rotas (criar, editar e excluir), cadastros base (universidades, motoristas e pontos de parada enumerados) e contas de administradores.
 
-## Documentação
-* Veja os detalhes em [docs/documentacao.md](docs/documentacao.md).
+---
+
+## Funcionalidades
+
+### Visão do Aluno
+* **Consulta de Ônibus e Destinos (`RF01`):** Visualização das rotas disponíveis com identificação do veículo, faculdade de destino, motorista e horário.
+* **Horários e Pontos de Embarque (`RF02`):** Exibição da saída, horário previsto e sequência enumerada de paradas nos trajetos de ida e volta.
+* **Mapa Interativo (`RF03`):** Renderização do itinerário via **Leaflet.js**, **OpenStreetMap** e **OSRM**, com marcadores de paradas e suporte à localização do usuário.
+* **Busca e Filtros (`RF04`):** Filtragem dinâmica por faculdade/destino, horário de saída e ponto de embarque (com sugestões e foco no mapa).
+* **Status Operacional (`RF05`):** Indicação do status atual do ônibus (ex.: *Aguardando embarque*, *Em rota*) e motorista designado.
+
+### Visão da Administração
+* **Autenticação e Controle de Sessão (`RF06`):** Acesso protegido por usuário e senha com gerenciamento de sessão local.
+* **Gestão de Cadastros Base (`RF07`):** Adição e exclusão de universidades, motoristas, pontos de parada e novos administradores.
+* **Gerenciamento de Rotas (`RF08`):** Cadastro de novas rotas, edição de rotas existentes e exclusão de rotas.
+
+---
+
+## Instruções de Execução
+
+1. **Obtenha o código-fonte:**
+   ```bash
+   git clone [https://github.com/JonathanAlve/BusView.git](https://github.com/JonathanAlve/BusView.git)
+   cd BusView
+   ```
+2. **Execute localmente:**
+   * Abra a pasta do projeto no **Visual Studio Code**.
+   * Inicie um servidor local (recomendado: extensão **Live Server** abrindo `HTML/index.html`) ou abra o arquivo `HTML/index.html` diretamente em um navegador moderno com acesso à internet (necessário para carregar o mapa e os serviços de roteamento).
+3. **Acesse o painel administrativo (se necessário):**
+   * Na tela inicial, clique em **Login** (`HTML/login.html`).
+   * **Credenciais padrão iniciais:** usuário `admin` | senha `123`.
+
+---
+
+## Documentação do Projeto
+
+* [Problema, Público Beneficiado, Objetivos e Proposta de Solução](docs/documentacao.md)

@@ -1,112 +1,94 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- Define codificação de caracteres e escalonamento em telas móveis -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BusView</title>
-
-  <!-- Estilos externos do Leaflet e folha de estilos da página inicial -->
+  <title>BusView — Sua Rota para a Faculdade</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="../CSS/index.css">
 </head>
 <body>
-  <!-- Cabeçalho superior com logomarca centralizada e acesso ao login administrativo -->
   <header class="topbar">
     <div class="logo-centro">
       <img src="logo busView.png" alt="Logo BusView">
     </div>
-    <a href="login.html" class="btn-login">Login</a>
+    <a href="login.html" id="btnAcessoAdmin" class="btn-admin">Acesso administrador</a>
   </header>
 
   <main class="container">
-    <!-- Bloco de busca e filtragem de rotas para o aluno -->
     <section class="card">
-      <h2>Rotas e horários do ônibus</h2>
+      <h2>Buscar rota e horários</h2>
 
-      <div class="subcard">
-        <h3>Buscar ônibus</h3>
+      <form id="formFiltroAluno" class="filtros-grid">
+        <div class="campo">
+          <label for="filtroFaculdade">Destino / Faculdade</label>
+          <select id="filtroFaculdade">
+            <option value="">Todas</option>
+          </select>
+        </div>
 
-        <form id="formFiltroAluno" class="filtros-grid">
-          <div class="campo">
-            <label for="filtroFaculdade">Faculdade / Destino</label>
-            <select id="filtroFaculdade">
-              <option value="">Todas</option>
-            </select>
-          </div>
+        <div class="campo">
+          <label for="filtroHorario">Horário de saída</label>
+          <input type="time" id="filtroHorario">
+        </div>
 
-          <div class="campo">
-            <label for="filtroHorario">Horário de saída</label>
-            <input type="time" id="filtroHorario">
-          </div>
+        <div class="campo">
+          <label for="filtroPonto">Ponto de embarque</label>
+          <input type="text" id="filtroPonto" list="sugestoesPontos" placeholder="Ex.: 1. Posto São Marcos ou Matriz">
+          <datalist id="sugestoesPontos"></datalist>
+        </div>
+      </form>
 
-          <div class="campo">
-            <label for="filtroPonto">Ponto de embarque</label>
-            <input type="text" id="filtroPonto" list="sugestoesPontos" placeholder="Ex.: 3. Igreja Matriz, Praça">
-            <datalist id="sugestoesPontos"></datalist>
-          </div>
-
-          <div class="campo campo-rota">
-            <label for="selecaoRota">Ônibus / Rota disponível</label>
-            <select id="selecaoRota">
-              <option value="">Carregando rotas...</option>
-            </select>
-          </div>
-        </form>
-
-        <p id="listaOnibus" class="resumo-filtro" aria-live="polite"></p>
+      <div class="selecao-rota-box">
+        <label for="selecaoRota">Ônibus / Rota disponível</label>
+        <select id="selecaoRota">
+          <option value="">Nenhuma rota cadastrada</option>
+        </select>
+        <p id="listaOnibus" class="resumo-rotas">0 rota(s) encontrada(s)</p>
       </div>
     </section>
 
-    <!-- Seção do mapa interativo com controles de sentido, alternância de camada e aviso de imprecisão -->
-    <section id="secaoMapa" class="card">
-      <div class="mapa-cabecalho">
-        <h3>Mapa da rota</h3>
-
-        <div class="mapa-controles-grupo">
-          <!-- Botão exclusivo para alternar entre imagem de satélite e mapa normal (ruas) -->
-          <button type="button" id="btnAlternarCamadaMapa" class="btn-camada-mapa" aria-pressed="true">
-            Visão: Satélite
-          </button>
-
-          <!-- Botões para exibir ambos os sentidos ou isolar ida/volta -->
-          <div class="sentido-controles" role="group" aria-label="Exibir sentido no mapa">
-            <button type="button" class="btn-sentido ativo" data-sentido="todas">Ambas</button>
-            <button type="button" class="btn-sentido" data-sentido="ida">Apenas Ida</button>
-            <button type="button" class="btn-sentido" data-sentido="volta">Apenas Volta</button>
-          </div>
-        </div>
-      </div>
-
+    <section class="card">
+      <h2>Detalhes da rota</h2>
       <p id="statusOnibus">Status do ônibus: a definir</p>
       <p id="motoristaOnibus">Motorista designado: a definir</p>
 
-      <!-- Aviso explícito da margem estimada de imprecisão em metros -->
+      <div class="sentidos-grid">
+        <div class="subcard">
+          <h3>Ida</h3>
+          <p id="saidaIda">Saída: a definir</p>
+          <p id="horarioIda">Horário: a definir</p>
+          <p id="pontosIda">Pontos de parada: a definir</p>
+        </div>
+
+        <div class="subcard">
+          <h3>Volta</h3>
+          <p id="saidaVolta">Saída: a definir</p>
+          <p id="horarioVolta">Horário: a definir</p>
+          <p id="pontosVolta">Pontos de parada: a definir</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="mapa-cabecalho">
+        <h2>Mapa da rota</h2>
+        <div class="controles-mapa">
+          <button type="button" class="btn-sentido ativo" data-sentido="todas">Ambas</button>
+          <button type="button" class="btn-sentido" data-sentido="ida">Apenas Ida</button>
+          <button type="button" class="btn-sentido" data-sentido="volta">Apenas Volta</button>
+          <button type="button" id="btnAlternarCamadaMapa" class="btn-camada" aria-pressed="true">Visão: Satélite</button>
+        </div>
+      </div>
+
       <p id="avisoImprecisaoMapa" class="aviso-imprecisao" role="status">
         Aviso de localização: raio e margem de imprecisão estimada de ±100 m nos pontos do mapa.
       </p>
 
       <div id="mapaBusView" class="mapa-box"></div>
     </section>
-
-    <!-- Detalhes do percurso de ida -->
-    <section class="card">
-      <h3>Ida</h3>
-      <p id="saidaIda">Saída: a definir</p>
-      <p id="horarioIda">Horário: a definir</p>
-      <p id="pontosIda">Pontos de parada: a definir</p>
-    </section>
-
-    <!-- Detalhes do percurso de volta -->
-    <section class="card">
-      <h3>Volta</h3>
-      <p id="saidaVolta">Saída: a definir</p>
-      <p id="horarioVolta">Horário: a definir</p>
-      <p id="pontosVolta">Pontos de parada: a definir</p>
-    </section>
   </main>
 
-  <!-- Scripts da aplicação na ordem de dependência -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../JS/rotas.js"></script>
   <script src="../JS/mapa.js"></script>

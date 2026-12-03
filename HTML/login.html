@@ -3,33 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BusView</title>
-  <link rel="stylesheet" href="/CSS/login.css">
+  <title>BusView — Login Administrador</title>
+  <link rel="stylesheet" href="../CSS/index.css">
+  <link rel="stylesheet" href="../CSS/login.css">
 </head>
 <body>
-  <!-- Área principal de login -->
-  <main>
-    <img src="logo busView.png" alt="BusView" class="BusView">
+  <header class="topbar">
+    <div class="logo-centro">
+      <img src="logo busView.png" alt="Logo BusView">
+    </div>
+    <a href="index.html" class="btn-admin">Voltar para rotas</a>
+  </header>
 
-    <h2>Login do Administrador</h2>
+  <main class="login-container">
+    <form id="formLoginAdmin" class="card login-card">
+      <h2>Acesso do Administrador</h2>
 
-    <!-- Formulário restrito ao acesso de admins já cadastrados -->
-    <form id="formLogin" action="#" method="post">
-      <label for="usuario">Usuário</label>
-      <input type="text" id="usuario" name="usuario" required>
+      <div class="campo">
+        <label for="usuarioAdmin">Usuário</label>
+        <input type="text" id="usuarioAdmin" required>
+      </div>
 
-      <label for="senha">Senha</label>
-      <input type="password" id="senha" name="senha" required>
+      <div class="campo">
+        <label for="senhaAdmin">Senha</label>
+        <input type="password" id="senhaAdmin" required>
+      </div>
 
-      <button type="submit">Entrar</button>
+      <p id="msgLogin" class="msg-erro" aria-live="polite"></p>
+
+      <button type="submit" class="btn-entrar">Entrar</button>
     </form>
-
-    <!-- Mensagem de erro ou confirmação -->
-    <p id="mensagemLogin" aria-live="polite"></p>
-
-    <p><a href="index.html">Voltar</a></p>
   </main>
 
-  <script src="/JS/login.js"></script>
+  <script src="../JS/login.js"></script>
 </body>
 </html>

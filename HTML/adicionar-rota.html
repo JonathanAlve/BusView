@@ -3,73 +3,93 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BusView</title>
+  <title>BusView — Adicionar / Editar Rota</title>
+  <link rel="stylesheet" href="../CSS/index.css">
   <link rel="stylesheet" href="../CSS/adicionar-rota.css">
 </head>
 <body>
-  <header>
-    <h1>BusView</h1>
+  <header class="topbar">
+    <div class="logo-centro">
+      <img src="logo busView.png" alt="Logo BusView">
+    </div>
+    <a href="administrador.html" class="btn-admin">Voltar ao painel</a>
   </header>
 
-  <main>
-    <h2 id="tituloFormRota">Adicionar ônibus e rotas</h2>
+  <main class="container">
+    <form id="formAdicionarRota" class="card">
+      <h2 id="tituloFormRota">Adicionar Nova Rota</h2>
 
-    <!-- Formulário de cadastro e edição de rotas -->
-    <form id="formAdicionarRota" action="#" method="post">
-      <!-- Seletor para carregar uma rota existente ou criar nova -->
-      <label for="rotaEditar">Modo de operação</label>
-      <select id="rotaEditar" name="rotaEditar">
-        <option value="">+ Cadastrar nova rota</option>
-      </select>
+      <div class="campo">
+        <label for="rotaEditar">Selecionar rota para editar</label>
+        <select id="rotaEditar">
+          <option value="">+ Criar nova rota</option>
+        </select>
+      </div>
 
-      <label for="faculdade">Faculdade / Destino</label>
-      <select id="faculdade" name="faculdade" required>
-        <option value="">Selecione a faculdade</option>
-      </select>
+      <div class="campo">
+        <label for="faculdade">Destino / Faculdade</label>
+        <select id="faculdade" required>
+          <option value="">Selecione a faculdade...</option>
+        </select>
+      </div>
 
-      <label for="motorista">Motorista designado</label>
-      <select id="motorista" name="motorista" required>
-        <option value="">Selecione o motorista</option>
-      </select>
+      <div class="campo">
+        <label for="motorista">Motorista</label>
+        <select id="motorista">
+          <option value="">Selecione o motorista...</option>
+        </select>
+      </div>
 
-      <label for="data">Data</label>
-      <input type="date" id="data" name="data" required>
+      <div class="campo">
+        <label for="data">Data de referência</label>
+        <input type="date" id="data">
+      </div>
 
       <h3>Ida</h3>
-      <label for="saida-ida">Local de saída</label>
-      <input type="text" id="saida-ida" name="saida-ida" required>
+      <div class="campo">
+        <label for="saida-ida">Saída (Ida)</label>
+        <input type="text" id="saida-ida" required>
+      </div>
 
-      <label for="horario-ida">Horário de saída</label>
-      <input type="time" id="horario-ida" name="horario-ida" required>
+      <div class="campo">
+        <label for="horario-ida">Horário (Ida)</label>
+        <input type="time" id="horario-ida" required>
+      </div>
 
-      <!-- Select normal que adiciona o ponto escolhido à lista abaixo -->
-      <label for="select-pontos-ida">Pontos de parada da ida (selecione para adicionar)</label>
-      <select id="select-pontos-ida">
-        <option value="">Escolha um ponto de parada...</option>
-      </select>
-      <ul id="lista-pontos-ida" class="lista-paradas-selecionadas"></ul>
+      <div class="campo">
+        <label for="select-pontos-ida">Pontos de parada (Ida)</label>
+        <select id="select-pontos-ida">
+          <option value="">Selecione um ponto de parada...</option>
+        </select>
+        <ul id="lista-pontos-ida" class="lista-pontos"></ul>
+      </div>
 
       <h3>Volta</h3>
-      <label for="saida-volta">Local de saída</label>
-      <input type="text" id="saida-volta" name="saida-volta" required>
+      <div class="campo">
+        <label for="saida-volta">Saída (Volta)</label>
+        <input type="text" id="saida-volta" required>
+      </div>
 
-      <label for="horario-volta">Horário de saída</label>
-      <input type="time" id="horario-volta" name="horario-volta" required>
+      <div class="campo">
+        <label for="horario-volta">Horário (Volta)</label>
+        <input type="time" id="horario-volta" required>
+      </div>
 
-      <!-- Select normal que adiciona o ponto escolhido à lista abaixo -->
-      <label for="select-pontos-volta">Pontos de parada da volta (selecione para adicionar)</label>
-      <select id="select-pontos-volta">
-        <option value="">Escolha um ponto de parada...</option>
-      </select>
-      <ul id="lista-pontos-volta" class="lista-paradas-selecionadas"></ul>
+      <div class="campo">
+        <label for="select-pontos-volta">Pontos de parada (Volta)</label>
+        <select id="select-pontos-volta">
+          <option value="">Selecione um ponto de parada...</option>
+        </select>
+        <ul id="lista-pontos-volta" class="lista-pontos"></ul>
+      </div>
 
-      <button type="submit" id="btnSalvarRota">Cadastrar rota</button>
+      <p id="msgFormRota" class="msg-form" aria-live="polite"></p>
+      <button type="submit" id="btnSalvarRota" class="btn-salvar">Salvar Rota</button>
     </form>
-
-    <p id="msgFormRota" aria-live="polite"></p>
-    <p><a href="administrador.html">Voltar</a></p>
   </main>
 
   <script src="../JS/rotas.js"></script>
+  <script src="../JS/cadastros.js"></script>
+  <script src="../JS/adiciona-rotas.js"></script>
 </body>
 </html>

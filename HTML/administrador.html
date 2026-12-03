@@ -1,18 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- Define codificação e responsividade -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BusView — Administrador</title>
-
-  <!-- Estilos do Leaflet, da visão geral e da área administrativa -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="../CSS/index.css">
   <link rel="stylesheet" href="../CSS/administrador.css">
 </head>
 <body>
-  <!-- Cabeçalho administrativo com logomarca e botão para sair da sessão -->
   <header class="topbar">
     <div class="logo-centro">
       <img src="logo busView.png" alt="Logo BusView">
@@ -21,7 +17,6 @@
   </header>
 
   <main class="admin-layout">
-    <!-- Menu lateral com links apontando para os arquivos reais da pasta HTML -->
     <aside class="admin-menu card">
       <h3>Menu de administrador</h3>
       <button type="button" id="btnNovoAdmin" class="btn-menu-admin">Novo admin</button>
@@ -30,7 +25,6 @@
       <button type="button" id="btnAbrirModalPonto" class="btn-menu-secundario">+ Ponto de parada</button>
     </aside>
 
-    <!-- Painel principal de gerenciamento de rotas e visualização do mapa -->
     <section class="admin-conteudo">
       <div class="card">
         <h2>Rotas e horários do ônibus</h2>
@@ -45,7 +39,6 @@
         </div>
       </div>
 
-      <!-- Detalhes da ida -->
       <div class="card">
         <h3>Ida</h3>
         <p id="saidaIdaAdmin">Saída: a definir</p>
@@ -53,7 +46,6 @@
         <p id="pontosIdaAdmin">Pontos de parada: a definir</p>
       </div>
 
-      <!-- Detalhes da volta -->
       <div class="card">
         <h3>Volta</h3>
         <p id="saidaVoltaAdmin">Saída: a definir</p>
@@ -61,7 +53,6 @@
         <p id="pontosVoltaAdmin">Pontos de parada: a definir</p>
       </div>
 
-      <!-- Pré-visualização do mapa para conferir a posição das paradas e coordenadas -->
       <div class="card">
         <h3>Mapa da rota</h3>
         <p id="avisoImprecisaoMapa" class="aviso-imprecisao" role="status">
@@ -72,7 +63,6 @@
     </section>
   </main>
 
-  <!-- Modal para adicionar ponto de parada com suas coordenadas geográficas -->
   <div id="modalAdicionarPonto" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="tituloModalPonto">
     <div class="modal-box">
       <button type="button" id="btnFecharModalPonto" class="modal-fechar" aria-label="Fechar modal">×</button>
@@ -111,7 +101,6 @@
     </div>
   </div>
 
-  <!-- Scripts reais da pasta JS na ordem de dependência -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../JS/rotas.js"></script>
   <script src="../JS/mapa.js"></script>

@@ -1,10 +1,7 @@
-// Módulo responsável por gerir o mapa interativo (Leaflet), traçado viário (OSRM), raio de 100 m e camadas
 (function () {
-  // Coordenadas centrais de referência (Ocara - CE)
   const COORD_OCARA = [-4.4909, -38.5965];
   const RAIO_IMPRECISAO_PADRAO = 100;
 
-  // Instância principal do mapa, camadas base e de percurso, e estado atual
   let mapa = null;
   let visaoSateliteCompleta = null;
   let camadaRuas = null;
@@ -13,17 +10,101 @@
   let marcadorBusca = null;
   let marcadorCoordenada = null;
   let rotaAtual = null;
-  let sentidoAtual = "todas"; // Valores aceitos: "todas", "ida" ou "volta"
-  let modoSateliteAtivo = true; // true = Satélite (padrão), false = Mapa normal (ruas)
+  let sentidoAtual = "todas";
+  let modoSateliteAtivo = true;
 
-  // Atualiza o aviso textual de imprecisão exibido acima do mapa
   function atualizarAvisoImprecisao(texto) {
     const avisoEl = document.getElementById("avisoImprecisaoMapa");
     if (!avisoEl) return;
     avisoEl.textContent = texto;
   }
 
-  // Inicializa o mapa uma única vez com visão de satélite por padrão e camada normal pronta para alternar
+  function obterNomeParada(ponto) {
+    if (!ponto) return "";
+    if (typeof ponto === "string") return ponto.trim();
+    if (typeof ponto === "object") {
+      return String(ponto.nome || ponto.label || ponto.titulo || "").trim();
+    }
+    return String(ponto).trim();
+  }
+
+  function parseCoordenadasLocal(entrada) {
+    if (typeof interpretarCoordenadas === "function") {
+      const viaRotas = interpretarCoordenadas(entrada);
+      if (Array.isArray(viaRotas) && viaRotas.length === 2) {
+        return viaRotas;
+      }
+    }
+
+    if (!entrada) return null;
+
+    if (Array.isArray(entrada) && entrada.length === 2) {
+      const lat = Number(entrada[0]);
+      const lng = Number(entrada[1]);
+      if (!Number.isNaN(lat) && !Number.isNaN(lng)) return [lat, lng];
+      return null;
+    }
+
+    if (typeof entrada === "object") {
+      const lat = Number(entrada.lat ?? entrada.latitude);
+      const lng = Number(entrada.lng ?? entrada.lon ?? entrada.longitude);
+      if (!Number.isNaN(lat) && !Number.isNaN(lng)) return [lat, lng];
+      if (entrada.coords) return parseCoordenadasLocal(entrada.coords);
+      return null;
+    }
+
+    const texto = String(entrada).trim();
+    if (!texto) return null;
+
+    const decimalLimpo = texto.replace(/[\[\]]/g, "").trim();
+    const partes = decimalLimpo.split(/[\s,;]+/).filter(Boolean);
+    if (partes.length === 2) {
+      const lat = Number(partes[0].replace(",", "."));
+      const lng = Number(partes[1].replace(",", "."));
+      if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+        return [lat, lng];
+      }
+    }
+
+    const regexDms =
+      /(\d+)[°º]\s*(\d+)['’]\s*(\d+(?:[.,]\d+)?)["”]?\s*([NnSs])\s*,?\s*(\d+)[°º]\s*(\d+)['’]\s*(\d+(?:[.,]\d+)?)["”"]?\s*([EeOoWw])/i;
+    const match = texto.match(regexDms);
+    if (match) {
+      let lat = Number(match[1]) + Number(match[2]) / 60 + Number(match[3].replace(",", ".")) / 3600;
+      let lng = Number(match[5]) + Number(match[6]) / 60 + Number(match[7].replace(",", ".")) / 3600;
+      if (match[4].toUpperCase() === "S") lat = -lat;
+      if (["W", "O"].includes(match[8].toUpperCase())) lng = -lng;
+      return [Number(lat.toFixed(6)), Number(lng.toFixed(6))];
+    }
+
+    return null;
+  }
+
+  function resolverCoordenadasParada(ponto, indice = 0) {
+    if (ponto && typeof ponto === "object") {
+      const coordsDiretas = parseCoordenadasLocal(ponto.coords || ponto);
+      if (coordsDiretas) return coordsDiretas;
+    }
+
+    if (typeof ponto === "string" && /[|@]/.test(ponto)) {
+      const pedacos = ponto.split(/[|@]/);
+      for (let i = 1; i < pedacos.length; i++) {
+        const coordsEmbutidas = parseCoordenadasLocal(pedacos[i]);
+        if (coordsEmbutidas) return coordsEmbutidas;
+      }
+    }
+
+    const nome = obterNomeParada(ponto);
+    if (typeof obterCoordsPonto === "function" && nome) {
+      const coordsCadastradas = obterCoordsPonto(nome, indice);
+      if (Array.isArray(coordsCadastradas) && coordsCadastradas.length === 2) {
+        return coordsCadastradas;
+      }
+    }
+
+    return [COORD_OCARA[0] - indice * 0.001, COORD_OCARA[1] - indice * 0.001];
+  }
+
   function inicializarMapa() {
     const container = document.getElementById("mapaBusView");
     if (!container || typeof L === "undefined") return null;
@@ -31,7 +112,6 @@
     if (!mapa) {
       mapa = L.map("mapaBusView").setView(COORD_OCARA, 15);
 
-      // Camada de imagens de satélite (Esri World Imagery)
       const camadaSatelite = L.tileLayer(
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         {
@@ -40,7 +120,6 @@
         }
       );
 
-      // Camada de rótulos e nomes de locais sobre o satélite
       const camadaRotulos = L.tileLayer(
         "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
         {
@@ -50,24 +129,20 @@
 
       visaoSateliteCompleta = L.layerGroup([camadaSatelite, camadaRotulos]);
 
-      // Camada do mapa normal de ruas (OpenStreetMap)
       camadaRuas = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19
       });
 
-      // Aplica a camada base conforme o estado atual (Satélite por padrão)
       if (modoSateliteAtivo) {
         visaoSateliteCompleta.addTo(mapa);
       } else {
         camadaRuas.addTo(mapa);
       }
 
-      // Camadas independentes para exibir Ambas, Apenas Ida ou Apenas Volta
       camadaIda = L.layerGroup().addTo(mapa);
       camadaVolta = L.layerGroup().addTo(mapa);
 
-      // Permite clicar no mapa para ver e copiar a coordenada exata [lat, lng] de um ponto real
       mapa.on("click", (e) => {
         const lat = Number(e.latlng.lat.toFixed(6));
         const lng = Number(e.latlng.lng.toFixed(6));
@@ -102,25 +177,22 @@
     return mapa;
   }
 
-  // Alterna explicitamente entre visão de satélite e mapa normal (ruas)
   function alternarCamadaMapa() {
     const inst = inicializarMapa();
-    if (!inst || !visaoSateliteCompleta || !camadaRuas) return modoSateliteAtivo;
+    if (!inst) return modoSateliteAtivo;
 
     modoSateliteAtivo = !modoSateliteAtivo;
 
     if (modoSateliteAtivo) {
-      if (inst.hasLayer(camadaRuas)) {
-        inst.removeLayer(camadaRuas);
-      }
-      if (!inst.hasLayer(visaoSateliteCompleta)) {
+      if (camadaRuas && inst.hasLayer(camadaRuas)) inst.removeLayer(camadaRuas);
+      if (visaoSateliteCompleta && !inst.hasLayer(visaoSateliteCompleta)) {
         visaoSateliteCompleta.addTo(inst);
       }
     } else {
-      if (inst.hasLayer(visaoSateliteCompleta)) {
+      if (visaoSateliteCompleta && inst.hasLayer(visaoSateliteCompleta)) {
         inst.removeLayer(visaoSateliteCompleta);
       }
-      if (!inst.hasLayer(camadaRuas)) {
+      if (camadaRuas && !inst.hasLayer(camadaRuas)) {
         camadaRuas.addTo(inst);
       }
     }
@@ -129,7 +201,6 @@
     return modoSateliteAtivo;
   }
 
-  // Consulta o serviço OSRM para obter a geometria real pelas ruas e rodovias entre os pontos
   async function obterGeometriaRuas(coords) {
     if (!Array.isArray(coords) || coords.length < 2) return null;
 
@@ -149,65 +220,48 @@
     }
   }
 
-  // Desenha marcadores, círculo de margem de imprecisão de 100 m e linha seguindo as ruas
   async function desenharPercurso(pontos, camada, opcoes) {
-    if (!camada) return { coords: [], margemMetros: RAIO_IMPRECISAO_PADRAO };
+    if (!Array.isArray(pontos) || pontos.length === 0 || !camada) return [];
 
-    const listaPontos = Array.isArray(pontos) ? pontos.filter(Boolean) : [];
-    if (listaPontos.length === 0) return { coords: [], margemMetros: RAIO_IMPRECISAO_PADRAO };
+    const coordsLista = [];
 
-    const itens = listaPontos.map((nome, idx) => {
-      const coords =
-        typeof obterCoordsPonto === "function"
-          ? obterCoordsPonto(nome, idx)
-          : [-4.4909 - idx * 0.001, -38.5965 - idx * 0.001];
+    pontos.forEach((ponto, idx) => {
+      const nome = obterNomeParada(ponto) || `Ponto ${idx + 1}`;
+      const [lat, lng] = resolverCoordenadasParada(ponto, idx);
+      coordsLista.push([lat, lng]);
 
       const margem =
         typeof obterImprecisaoMetros === "function"
           ? obterImprecisaoMetros(nome)
           : RAIO_IMPRECISAO_PADRAO;
 
-      return { nome, coords, margem };
-    });
-
-    const coords = itens.map((item) => item.coords);
-
-    itens.forEach(({ nome, coords: [lat, lng], margem }, idx) => {
-      const ehInicio = idx === 0;
-      const ehFim = idx === itens.length - 1;
-
       const circuloImprecisao = L.circle([lat, lng], {
         radius: margem,
-        color: opcoes.corLinha,
+        color: opcoes.corCirculo,
         weight: 1.5,
         opacity: 0.75,
-        fillColor: opcoes.corLinha,
-        fillOpacity: 0.14,
-        dashArray: "4, 4"
+        fillColor: opcoes.corCirculo,
+        fillOpacity: 0.14
       });
       circuloImprecisao.addTo(camada);
 
       const marcador = L.circleMarker([lat, lng], {
-        radius: ehInicio || ehFim ? 8 : 6,
-        fillColor: ehFim ? "#22c55e" : opcoes.corPonto,
+        radius: 7,
+        fillColor: opcoes.corPonto,
         color: "#ffffff",
         weight: 2,
         opacity: 1,
         fillOpacity: 0.95
       });
-
-      const etiqueta = ehInicio ? " (Início)" : ehFim ? " (Destino)" : "";
       marcador.bindPopup(
-        `<strong>${opcoes.rotulo} — Parada ${idx + 1}${etiqueta}:</strong><br>` +
-          `${nome}<br>` +
-          `<small>Imprecisão estimada: ±${margem} m</small>`
+        `<strong>${opcoes.titulo}:</strong> ${nome}<br><small>Raio e margem de imprecisão: ±${margem} m</small>`
       );
       marcador.addTo(camada);
     });
 
-    if (coords.length >= 2) {
-      const geometriaViaria = await obterGeometriaRuas(coords);
-      const pontosLinha = geometriaViaria || coords;
+    if (coordsLista.length >= 2) {
+      const geometriaViaria = await obterGeometriaRuas(coordsLista);
+      const pontosLinha = geometriaViaria || coordsLista;
 
       const linha = L.polyline(pontosLinha, {
         color: opcoes.corLinha,
@@ -218,163 +272,153 @@
       linha.addTo(camada);
     }
 
-    return { coords, margemMetros: RAIO_IMPRECISAO_PADRAO };
+    return coordsLista;
   }
 
-  // Alterna a visibilidade das camadas (ida e/ou volta) e ajusta o enquadramento do mapa
-  function aplicarVisibilidadeSentido(dadosIda, dadosVolta) {
-    if (!mapa || !camadaIda || !camadaVolta) return;
+  function aplicarVisibilidadeSentido(coordsIda = [], coordsVolta = []) {
+    const inst = inicializarMapa();
+    if (!inst || !camadaIda || !camadaVolta) return;
 
     const mostrarIda = sentidoAtual === "todas" || sentidoAtual === "ida";
     const mostrarVolta = sentidoAtual === "todas" || sentidoAtual === "volta";
 
-    if (mostrarIda && !mapa.hasLayer(camadaIda)) {
-      camadaIda.addTo(mapa);
-    } else if (!mostrarIda && mapa.hasLayer(camadaIda)) {
-      mapa.removeLayer(camadaIda);
+    if (mostrarIda) {
+      if (!inst.hasLayer(camadaIda)) camadaIda.addTo(inst);
+    } else if (inst.hasLayer(camadaIda)) {
+      inst.removeLayer(camadaIda);
     }
 
-    if (mostrarVolta && !mapa.hasLayer(camadaVolta)) {
-      camadaVolta.addTo(mapa);
-    } else if (!mostrarVolta && mapa.hasLayer(camadaVolta)) {
-      mapa.removeLayer(camadaVolta);
+    if (mostrarVolta) {
+      if (!inst.hasLayer(camadaVolta)) camadaVolta.addTo(inst);
+    } else if (inst.hasLayer(camadaVolta)) {
+      inst.removeLayer(camadaVolta);
     }
 
-    const coordsAtivas = [
-      ...(mostrarIda ? dadosIda.coords : []),
-      ...(mostrarVolta ? dadosVolta.coords : [])
-    ];
-
-    if (!rotaAtual || coordsAtivas.length === 0) {
-      atualizarAvisoImprecisao(
-        `Aviso de localização: raio e margem de imprecisão estimada de ±${RAIO_IMPRECISAO_PADRAO} m nos pontos do mapa.`
-      );
-      mapa.setView(COORD_OCARA, 15);
-      mapa.invalidateSize();
-      return;
-    }
+    const rotuloSentido =
+      sentidoAtual === "ida" ? "Ida" : sentidoAtual === "volta" ? "Volta" : "Ida e Volta";
 
     atualizarAvisoImprecisao(
-      `Aviso de localização: os círculos tracejados indicam raio e imprecisão estimada de ±${RAIO_IMPRECISAO_PADRAO} m.`
+      `Aviso de localização (${rotuloSentido}): raio e margem de imprecisão estimada de ±100 m nos pontos do mapa.`
     );
 
-    const bounds = L.latLngBounds(coordsAtivas);
-    if (bounds.isValid()) {
-      mapa.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
-    }
+    const ativos = [
+      ...(mostrarIda ? coordsIda : []),
+      ...(mostrarVolta ? coordsVolta : [])
+    ];
 
-    mapa.invalidateSize();
+    if (ativos.length > 0) {
+      const bounds = L.latLngBounds(ativos);
+      inst.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
+    } else {
+      inst.setView(COORD_OCARA, 15);
+    }
   }
 
-  // Renderiza a rota selecionada nas camadas separadas de Ida e Volta
   async function desenharRotaNoMapa(rota, sentido = sentidoAtual) {
     const inst = inicializarMapa();
-    if (!inst || !camadaIda || !camadaVolta) return;
+    if (!inst) return;
 
-    rotaAtual = rota || null;
-    if (sentido) {
+    if (sentido === "todas" || sentido === "ida" || sentido === "volta") {
       sentidoAtual = sentido;
     }
 
+    rotaAtual = rota || null;
     camadaIda.clearLayers();
     camadaVolta.clearLayers();
 
     if (!rotaAtual) {
-      aplicarVisibilidadeSentido(
-        { coords: [], margemMetros: RAIO_IMPRECISAO_PADRAO },
-        { coords: [], margemMetros: RAIO_IMPRECISAO_PADRAO }
-      );
+      aplicarVisibilidadeSentido([], []);
       return;
     }
 
-    const dadosIda = await desenharPercurso(rotaAtual.ida?.pontos, camadaIda, {
-      rotulo: "Ida",
-      corPonto: "#3b82f6",
-      corLinha: "#38bdf8",
+    const pontosIda = Array.isArray(rotaAtual.ida?.pontos) ? rotaAtual.ida.pontos : [];
+    const pontosVolta = Array.isArray(rotaAtual.volta?.pontos) ? rotaAtual.volta.pontos : [];
+
+    const coordsIda = await desenharPercurso(pontosIda, camadaIda, {
+      titulo: "Ida",
+      corLinha: "#2563eb",
+      corPonto: "#1d4ed8",
+      corCirculo: "#3b82f6",
       tracejado: false
     });
 
-    const dadosVolta = await desenharPercurso(rotaAtual.volta?.pontos, camadaVolta, {
-      rotulo: "Volta",
-      corPonto: "#f97316",
-      corLinha: "#fb923c",
+    const coordsVolta = await desenharPercurso(pontosVolta, camadaVolta, {
+      titulo: "Volta",
+      corLinha: "#16a34a",
+      corPonto: "#15803d",
+      corCirculo: "#22c55e",
       tracejado: true
     });
 
-    aplicarVisibilidadeSentido(dadosIda, dadosVolta);
+    aplicarVisibilidadeSentido(coordsIda, coordsVolta);
   }
 
-  // Altera o modo de exibição ("todas", "ida" ou "volta") ao clicar nos botões
   function definirSentidoMapa(novoSentido) {
     if (!["todas", "ida", "volta"].includes(novoSentido)) return;
     sentidoAtual = novoSentido;
-
-    const inst = inicializarMapa();
-    if (!inst || !camadaIda || !camadaVolta) return;
-
     if (rotaAtual) {
       desenharRotaNoMapa(rotaAtual, sentidoAtual);
     } else {
-      aplicarVisibilidadeSentido(
-        { coords: [], margemMetros: RAIO_IMPRECISAO_PADRAO },
-        { coords: [], margemMetros: RAIO_IMPRECISAO_PADRAO }
-      );
+      aplicarVisibilidadeSentido([], []);
     }
   }
 
-  // Centraliza o mapa e coloca um pino no ponto pesquisado pelo aluno
   async function focarPontoNoMapa(nomePonto) {
     const inst = inicializarMapa();
-    if (!inst || !nomePonto) return;
+    const limpa = typeof limparPrefixoPonto === "function"
+      ? limparPrefixoPonto(nomePonto)
+      : String(nomePonto || "").trim();
 
-    const limpo =
-      typeof limparPrefixoPonto === "function"
-        ? limparPrefixoPonto(nomePonto)
-        : nomePonto.trim();
+    if (!inst || !limpa) return;
 
-    let coords =
-      typeof obterCoordsPonto === "function" ? obterCoordsPonto(limpo, 0) : null;
+    let coords = parseCoordenadasLocal(limpa);
+    if (!coords && typeof obterCoordsPonto === "function") {
+      coords = obterCoordsPonto(limpa, 0);
+    }
 
     if (!coords) {
       try {
-        const q = encodeURIComponent(`${limpo}, Ceará, Brasil`);
-        const resp = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`
-        );
-        const res = await resp.json();
-        if (Array.isArray(res) && res[0]) {
-          coords = [parseFloat(res[0].lat), parseFloat(res[0].lon)];
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+          `${limpa}, Ceará, Brazil`
+        )}&limit=1`;
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const dados = await resp.json();
+          if (Array.isArray(dados) && dados.length > 0) {
+            coords = [Number(dados[0].lat), Number(dados[0].lon)];
+          }
         }
       } catch {
         coords = null;
       }
     }
 
-    if (coords) {
-      const margem =
-        typeof obterImprecisaoMetros === "function"
-          ? obterImprecisaoMetros(limpo)
-          : RAIO_IMPRECISAO_PADRAO;
+    if (!coords) return;
 
-      if (marcadorBusca) {
-        inst.removeLayer(marcadorBusca);
-      }
-      marcadorBusca = L.marker(coords)
-        .addTo(inst)
-        .bindPopup(
-          `<strong>${nomePonto}</strong><br><small>Imprecisão estimada: ±${margem} m</small>`
-        )
-        .openPopup();
-
-      atualizarAvisoImprecisao(
-        `Aviso de localização: "${nomePonto}" possui imprecisão estimada de ±${margem} m.`
-      );
-      inst.setView(coords, 16);
-      inst.invalidateSize();
+    if (marcadorBusca) {
+      inst.removeLayer(marcadorBusca);
     }
+
+    const margem =
+      typeof obterImprecisaoMetros === "function"
+        ? obterImprecisaoMetros(limpa)
+        : RAIO_IMPRECISAO_PADRAO;
+
+    marcadorBusca = L.circleMarker(coords, {
+      radius: 8,
+      fillColor: "#f97316",
+      color: "#ffffff",
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.95
+    })
+      .addTo(inst)
+      .bindPopup(`<strong>${limpa}</strong><br><small>Raio e margem de imprecisão: ±${margem} m</small>`)
+      .openPopup();
+
+    inst.setView(coords, 16);
   }
 
-  // Expõe as funções globalmente para integração com aluno.js
   window.desenharRotaNoMapa = desenharRotaNoMapa;
   window.definirSentidoMapa = definirSentidoMapa;
   window.alternarCamadaMapa = alternarCamadaMapa;
@@ -382,5 +426,6 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     inicializarMapa();
+    aplicarVisibilidadeSentido([], []);
   });
 })();

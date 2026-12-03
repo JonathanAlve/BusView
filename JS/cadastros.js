@@ -1,8 +1,6 @@
-// Chaves do localStorage para universidades e motoristas
 const CHAVE_UNIS = "busview_universidades";
 const CHAVE_MOTORISTAS = "busview_motoristas";
 
-// Dados iniciais caso o localStorage ainda esteja vazio
 const UNIS_INICIAIS = [
   { id: 1, nome: "UFC - Campus Quixadá", cidade: "Quixadá - CE" },
   { id: 2, nome: "Faculdade Católica / Quixadá", cidade: "Quixadá - CE" }
@@ -13,7 +11,6 @@ const MOTORISTAS_INICIAIS = [
   { id: 2, nome: "João Batista", telefone: "(88) 99999-0002", turno: "Noite" }
 ];
 
-// Recupera ou inicializa a lista de universidades
 function obterUniversidades() {
   try {
     const raw = localStorage.getItem(CHAVE_UNIS);
@@ -28,12 +25,10 @@ function obterUniversidades() {
   }
 }
 
-// Salva a lista de universidades no localStorage
 function salvarUniversidades(lista) {
   localStorage.setItem(CHAVE_UNIS, JSON.stringify(lista));
 }
 
-// Recupera ou inicializa a lista de motoristas
 function obterMotoristas() {
   try {
     const raw = localStorage.getItem(CHAVE_MOTORISTAS);
@@ -48,12 +43,10 @@ function obterMotoristas() {
   }
 }
 
-// Salva a lista de motoristas no localStorage
 function salvarMotoristas(lista) {
   localStorage.setItem(CHAVE_MOTORISTAS, JSON.stringify(lista));
 }
 
-// Registra um novo ponto de parada e associa suas coordenadas para o mapa usar
 function registrarPontoComCoordenadas(nomePonto, entradaCoordenadas) {
   const nomeLimpo =
     typeof limparPrefixoPonto === "function"
@@ -73,12 +66,10 @@ function registrarPontoComCoordenadas(nomePonto, entradaCoordenadas) {
     };
   }
 
-  // Salva as coordenadas personalizadas para o mapa posicionar o marcador e o raio de ±100 m
   if (typeof salvarCoordPontoCustomizado === "function") {
     salvarCoordPontoCustomizado(nomeLimpo, coordsValidas);
   }
 
-  // Atualiza a lista de pontos enumerados no localStorage sem duplicados
   const enumeradosAtuais =
     typeof obterPontosEnumerados === "function" ? obterPontosEnumerados() : [];
   const nomesAtuais = enumeradosAtuais.map((item) =>
@@ -93,7 +84,6 @@ function registrarPontoComCoordenadas(nomePonto, entradaCoordenadas) {
     salvarPontosBase(nomesAtuais);
   }
 
-  // Centraliza o mapa no ponto recém-cadastrado se o mapa estiver ativo
   if (typeof window.focarPontoNoMapa === "function") {
     window.focarPontoNoMapa(nomeLimpo);
   }
@@ -106,7 +96,6 @@ function registrarPontoComCoordenadas(nomePonto, entradaCoordenadas) {
   };
 }
 
-// Inicializa controles da página administrador.html (rotas, navegação e modal de ponto + coordenadas)
 document.addEventListener("DOMContentLoaded", () => {
   const selecaoRotaAdmin = document.getElementById("selecaoRotaAdmin");
   const btnSairAdmin = document.getElementById("btnSairAdmin");
@@ -119,13 +108,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const inputCoordsPonto = document.getElementById("inputCoordsPonto");
   const msgModalPonto = document.getElementById("msgModalPonto");
 
-  // Só exige sessão administrativa se estiver na tela do painel administrativo
   if (selecaoRotaAdmin && !localStorage.getItem("busview_admin_sessao")) {
     location.replace("login.html");
     return;
   }
 
-  // Atualiza os dados exibidos da rota selecionada e desenha o percurso no mapa
   function renderizarRotaAdmin(rota) {
     const motoristaAdmin = document.getElementById("motoristaAdmin");
     const statusAdmin = document.getElementById("statusAdmin");
@@ -168,7 +155,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Popula o seletor de rotas do administrador
   if (selecaoRotaAdmin && typeof obterRotas === "function") {
     const rotas = obterRotas();
     selecaoRotaAdmin.innerHTML = "";
@@ -193,7 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Evita erro de página inexistente ao clicar em "Novo admin"
   if (btnNovoAdmin) {
     btnNovoAdmin.addEventListener("click", () => {
       const usuario = prompt("Digite o login do novo administrador:");
@@ -208,7 +193,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Encerra a sessão do administrador e volta para login.html
   if (btnSairAdmin) {
     btnSairAdmin.addEventListener("click", () => {
       localStorage.removeItem("busview_admin_sessao");
@@ -216,7 +200,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Controles de abertura, fechamento e envio do modal "Adicionar Ponto de Parada"
   if (btnAbrirModalPonto && modalAdicionarPonto) {
     btnAbrirModalPonto.addEventListener("click", () => {
       if (msgModalPonto) msgModalPonto.textContent = "";

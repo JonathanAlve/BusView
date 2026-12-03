@@ -1,49 +1,31 @@
-// Chaves do localStorage e admin inicial padrão
-const SESSAO = "busview_admin_sessao";
-const ADMINS = "busview_admins";
-const PADRAO = [{ nome: "Admin", usuario: "admin", senha: "123" }];
-
-// Recupera a lista de administradores cadastrados
-const getAdmins = () => {
-  try {
-    return JSON.parse(localStorage.getItem(ADMINS)) || PADRAO;
-  } catch {
-    return PADRAO;
-  }
-};
-
 document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("formLogin");
-  if (!form) return;
+  const formLogin = document.getElementById("formLoginAdmin");
+  const usuarioInput = document.getElementById("usuarioAdmin");
+  const senhaInput = document.getElementById("senhaAdmin");
+  const msgLogin = document.getElementById("msgLogin");
 
-  // Inicializa o admin padrão no primeiro acesso
-  if (!localStorage.getItem(ADMINS)) {
-    localStorage.setItem(ADMINS, JSON.stringify(PADRAO));
-  }
+  if (!formLogin) return;
 
-  // Se já estiver logado, vai direto ao painel
-  if (localStorage.getItem(SESSAO)) {
-    return location.replace("administrador.html");
-  }
-
-  const usuario = document.getElementById("usuario");
-  const senha = document.getElementById("senha");
-  const msg = document.getElementById("mensagemLogin");
-
-  // Valida usuário e senha ao enviar o formulário
-  form.addEventListener("submit", (e) => {
+  formLogin.addEventListener("submit", (e) => {
     e.preventDefault();
-    const u = usuario.value.trim();
-    const s = senha.value;
 
-    const achado = getAdmins().find((a) => a.usuario === u && a.senha === s);
-    if (!achado) {
-      senha.value = "";
-      return (msg.textContent = "Usuário ou senha inválidos.");
+    const usuario = (usuarioInput?.value || "").trim();
+    const senha = senhaInput?.value || "";
+
+    const adminsCadastrados = JSON.parse(localStorage.getItem("busview_admins") || "[]");
+    const credenciaisPadrao = usuario === "admin" && senha === "admin123";
+    const credencialExtra = adminsCadastrados.some(
+      (a) => a.usuario === usuario && a.senha === senha
+    );
+
+    if (credenciaisPadrao || credencialExtra) {
+      localStorage.setItem(
+        "busview_admin_sessao",
+        JSON.stringify({ usuario, loginEm: new Date().toISOString() })
+      );
+      location.replace("administrador.html");
+    } else if (msgLogin) {
+      msgLogin.textContent = "Usuário ou senha inválidos.";
     }
-
-    // Cria sessão ativa e redireciona para a área restrita
-    localStorage.setItem(SESSAO, JSON.stringify({ nome: achado.nome, usuario: achado.usuario }));
-    location.replace("administrador.html");
   });
 });

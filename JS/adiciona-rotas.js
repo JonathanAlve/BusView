@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Bloqueia acesso sem sessão ativa de administrador
   if (!localStorage.getItem("busview_admin_sessao")) {
     return location.replace("login.html");
   }
@@ -12,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnSalvar = document.getElementById("btnSalvarRota");
   const msgForm = document.getElementById("msgFormRota");
 
-  // Lê nomes de universidades e motoristas salvos no localStorage
   function lerOpcoesStorage(chave, padrao) {
     try {
       const raw = localStorage.getItem(chave);
@@ -31,7 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Preenche os selects de Faculdade e Motorista
   function popularSelectsCadastros() {
     const faculdades = lerOpcoesStorage("busview_universidades", [
       "UFC - Campus Quixadá",
@@ -64,7 +61,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Preenche o seletor de rotas para edição
   function popularSelectEdicao() {
     if (!selectEditar || typeof obterRotas !== "function") return;
     const rotas = obterRotas();
@@ -80,7 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
   popularSelectsCadastros();
   popularSelectEdicao();
 
-  // Ao escolher uma rota existente, carrega os dados no formulário
   selectEditar?.addEventListener("change", () => {
     const idSel = Number(selectEditar.value);
     popularSelectsCadastros();
@@ -119,7 +114,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("pontos-volta").value = (rota.volta?.pontos || []).join(", ");
   });
 
-  // Salva nova rota ou atualiza a rota existente
   formAdd?.addEventListener("submit", (e) => {
     e.preventDefault();
     const rotas = obterRotas();
